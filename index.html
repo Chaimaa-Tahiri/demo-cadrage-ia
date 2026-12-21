@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadrage de cas d'usage IA</title>
+<meta name="claude:search" content="Démonstrateur interactif de cadrage de cas d'usage IA. On note chaque cas d'usage en valeur et en faisabilité avec des curseurs, et une matrice de priorisation et une feuille de route en trois phases se mettent à jour. Page bleu marine et blanche, matrice en quatre quadrants à gauche, liste éditable à droite. Aussi appelé matrice valeur effort, priorisation de backlog IA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f1626);--ink:light-dark(#16213a,#e8edf6);--soft:light-dark(#4a5568,#a9b4c7);
+ --panel:light-dark(#f2f5fa,#18223a);--line:light-dark(#d9e0ea,#2a3654);
+ --navy:light-dark(#16213a,#0a1020);--blue:light-dark(#2f5d94,#8fb6ec);
+ --qw:light-dark(#dff1e5,#173a27);--qwi:light-dark(#1f6b3a,#8fdcaa);
+ --pc:light-dark(#fcefd9,#3a2d14);--pci:light-dark(#8a5a12,#f1c37a);
+ --pg:light-dark(#e6eef9,#1b2b48);--pgi:light-dark(#2f5d94,#8fb6ec);
+ --ec:light-dark(#eef0f3,#20273a);--eci:light-dark(#5b6472,#a9b4c7);
+ --acc:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:22px max(5vw,16px) 20px}
+header p{margin:4px 0 0;color:#c6d3ea;max-width:70ch;font-size:15px}
+h1{font-size:clamp(28px,4.2vw,42px);line-height:1.05;margin:0;font-weight:800}
+.who{font-size:14px;color:#9fb7dd;margin:0 0 6px}
+main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;padding:24px max(5vw,16px);max-width:1340px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:20px;margin:0 0 10px;line-height:1.2}
+.note{font-size:13px;color:var(--soft);margin:6px 0 0}
+#chart{width:100%;aspect-ratio:1/0.92;display:block}
+.cases{display:grid;gap:10px}
+.case{background:var(--panel);border-radius:10px;padding:12px 14px;border:1px solid var(--line)}
+.case .top{display:flex;gap:10px;align-items:center}
+.num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;background:var(--navy)}
+.case textarea{flex:1;resize:none;line-height:1.3;font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:6px 8px}
+.case textarea:hover{border-color:var(--line)}
+.del{flex:none;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--soft);font-size:22px;cursor:pointer}
+.del:hover{background:var(--line);color:var(--ink)}
+.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.2em;align-items:center;gap:8px;font-size:14px;margin-top:4px}
+.sl b{font-size:16px;text-align:right}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue);cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+button.act{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+button.act.ghost{background:transparent;color:var(--blue)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.road{padding:8px max(5vw,16px) 36px;max-width:1340px;margin:0 auto}
+.phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:860px){.phases{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:480px){.phases{grid-template-columns:minmax(0,1fr)}}
+.ph{border-radius:10px;padding:14px 16px;min-height:150px}
+.ph h3{margin:0;font-size:17px}
+.ph .when{font-size:13px;font-weight:700;margin:2px 0 8px}
+.ph ul{margin:0;padding-left:18px;font-size:15px}
+.ph li{margin-bottom:4px}
+.ph .empty{font-size:14px;opacity:.75;margin:0}
+.ph .why{font-size:13px;margin:10px 0 0;opacity:.9}
+.p1{background:var(--qw);color:var(--qwi)}.p2{background:var(--pg);color:var(--pgi)}.p3{background:var(--pc);color:var(--pci)}.p4{background:var(--ec);color:var(--eci)}
+.ph li,.ph h3{color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:16px max(5vw,16px) 28px;font-size:14px;color:var(--soft)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <p class="who">Démonstrateur · Chaimaa Tahiri · Consultante stratégie &amp; déploiement IA</p>
+  <h1>Cadrer et prioriser des cas d'usage IA</h1>
+  <p>Notez chaque cas d'usage en valeur et en faisabilité : la matrice et la feuille de route se recalculent aussitôt. Vous pouvez renommer, ajouter ou retirer des cas d'usage.</p>
+</header>
+
+<main>
+  <section>
+    <h2>Matrice valeur × faisabilité</h2>
+    <svg id="chart" role="img" aria-label="Matrice de priorisation des cas d'usage"></svg>
+    <p class="note">Exemple : service client d'une marque e-commerce. Notes indicatives, à confronter aux équipes en atelier.</p>
+  </section>
+  <section>
+    <h2>Cas d'usage</h2>
+    <div class="cases" id="cases"></div>
+    <div class="bar">
+      <button class="act" id="add">Ajouter un cas d'usage</button>
+      <button class="act ghost" id="copy">Copier la feuille de route</button>
+      <button class="act ghost" id="reset">Revenir à l'exemple</button>
+    </div>
+  </section>
+</main>
+
+<section class="road">
+  <h2>Feuille de route proposée</h2>
+  <div class="phases" id="phases"></div>
+</section>
+
+<footer>Règle de priorisation : une note de 4 ou 5 est « haute ». Dans chaque phase, les cas d'usage sont classés par score valeur × faisabilité. Toute réponse produite par l'IA reste validée par un humain.</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const EX=[
+ {n:"Tri et classement des e-mails par l'IA",v:4,f:5},
+ {n:"Réponses en brouillon validées par un humain",v:5,f:4},
+ {n:"Détection des demandes urgentes",v:4,f:4},
+ {n:"Synthèse hebdomadaire des motifs de contact",v:3,f:5},
+ {n:"Analyse des avis clients",v:3,f:3},
+ {n:"Chatbot en autonomie sur le site",v:4,f:2}
+];
+const KEY='cadrage-ia-v1';
+const PH=[
+ {c:'p1',t:"Phase 1 · Quick wins",w:"Mois 1",why:"Forte valeur, facile à déployer : pilote, formation de l'équipe, mesure avant / après.",q:(v,f)=>v>=4&&f>=4},
+ {c:'p2',t:"Phase 2 · Petits gains",w:"Mois 2 à 3",why:"Facile mais valeur moindre : à grouper pour étendre le pilote.",q:(v,f)=>v<4&&f>=4},
+ {c:'p3',t:"Phase 3 · Projets à cadrer",w:"Mois 4 et plus",why:"Forte valeur mais complexe : étude, données et gouvernance avant de lancer.",q:(v,f)=>v>=4&&f<4},
+ {c:'p4',t:"À écarter pour l'instant",w:"Backlog",why:"Valeur et faisabilité faibles : à réévaluer plus tard.",q:(v,f)=>v<4&&f<4}
+];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S;
+const clone=a=>a.map(x=>({...x}));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const phaseOf=c=>PH.findIndex(p=>p.q(c.v,c.f));
+
+function renderList(){
+  $('cases').innerHTML=S.map((c,i)=>`<div class="case">
+    <div class="top"><span class="num">${i+1}</span>
+    <textarea id="n${i}" rows="2" data-i="${i}" data-k="n" aria-label="Nom du cas d'usage ${i+1}">${esc(c.n)}</textarea>
+    <button class="del" data-del="${i}" aria-label="Retirer le cas d'usage ${i+1}">×</button></div>
+    <label class="sl"><span>Valeur</span><input type="range" id="v${i}" min="1" max="5" step="1" value="${c.v}" data-i="${i}" data-k="v"><b id="vv${i}">${c.v}</b></label>
+    <label class="sl"><span>Faisabilité</span><input type="range" id="f${i}" min="1" max="5" step="1" value="${c.f}" data-i="${i}" data-k="f"><b id="fv${i}">${c.f}</b></label>
+  </div>`).join('');
+}
+
+function draw(){
+  const svg=$('chart'),W=svg.clientWidth||500,H=svg.clientHeight||460;
+  const L=46,T=26,R=12,B=44,pw=W-L-R,ph=H-T-B;
+  const x=f=>L+(f-0.5)/5*pw,y=v=>T+ph-(v-0.5)/5*ph;
+  const mx=x(3.5),my=y(3.5);
+  const q=(x1,y1,x2,y2,fill)=>`<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" style="fill:var(${fill})"/>`;
+  let h=q(L,T,mx,my,'--pc')+q(mx,T,L+pw,my,'--qw')+q(L,my,mx,T+ph,'--ec')+q(mx,my,L+pw,T+ph,'--pg');
+  const lab=(tx,ty,t,c,a)=>`<text x="${tx}" y="${ty}" text-anchor="${a}" style="fill:var(${c})" font-weight="700" font-size="13">${t}</text>`;
+  h+=lab(L+8,T+18,'Projets à cadrer','--pci','start')+lab(L+pw-8,T+18,'Quick wins','--qwi','end')+lab(L+8,T+ph-8,'À écarter','--eci','start')+lab(L+pw-8,T+ph-8,'Petits gains','--pgi','end');
+  for(let k=1;k<=5;k++){
+    h+=`<text x="${x(k)}" y="${T+ph+18}" text-anchor="middle" font-size="13" style="fill:var(--soft)">${k}</text>`;
+    h+=`<text x="${L-10}" y="${y(k)+4}" text-anchor="end" font-size="13" style="fill:var(--soft)">${k}</text>`;
+  }
+  h+=`<line x1="${L}" y1="${T+ph}" x2="${L+pw}" y2="${T+ph}" style="stroke:var(--ink)"/><line x1="${L}" y1="${T}" x2="${L}" y2="${T+ph}" style="stroke:var(--ink)"/>`;
+  h+=`<text x="${L+pw/2}" y="${H-6}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--ink)">Faisabilité →</text>`;
+  h+=`<text x="14" y="${T+ph/2}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--ink)" transform="rotate(-90 14 ${T+ph/2})">Valeur →</text>`;
+  const seen={},r=Math.max(13,Math.min(18,W/30));
+  S.forEach((c,i)=>{
+    const k=c.v+'-'+c.f,n=seen[k]=(seen[k]||0)+1,off=(n-1)*r*1.3;
+    const cx=x(c.f)+off-(n>1?r*0.3:0),cy=y(c.v);
+    h+=`<g><title>${esc(c.n)} : valeur ${c.v}, faisabilité ${c.f}</title><circle cx="${cx}" cy="${cy}" r="${r}" fill="#16213a" stroke="#fff" stroke-width="2"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${i+1}</text></g>`;
+  });
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=h;
+}
+
+function renderRoad(){
+  $('phases').innerHTML=PH.map((p,pi)=>{
+    const items=S.map((c,i)=>({...c,i})).filter(c=>phaseOf(c)===pi).sort((a,b)=>b.v*b.f-a.v*a.f);
+    return `<div class="ph ${p.c}"><h3>${p.t}</h3><div class="when">${p.w}</div>${items.length?`<ul>${items.map(c=>`<li><b>${c.i+1}.</b> ${esc(c.n)} <span style="opacity:.7">(${c.v}×${c.f})</span></li>`).join('')}</ul>`:`<p class="empty">Aucun cas d'usage ici.</p>`}<p class="why">${p.why}</p></div>`;
+  }).join('');
+}
+
+function all(list){if(list!==false)renderList();draw();renderRoad();save();}
+
+function start(d){
+  S=null;
+  if(d&&Array.isArray(d.S))S=d.S;
+  if(!S){try{const r=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(r))S=r}catch(e){}}
+  if(!S)S=clone(EX);
+  all();
+}
+
+$('cases').addEventListener('input',e=>{
+  const el=e.target,i=+el.dataset.i,k=el.dataset.k;if(!k)return;
+  if(k==='n'){S[i].n=el.value;renderRoad();draw();save();return}
+  S[i][k]=+el.value;$((k==='v'?'vv':'fv')+i).textContent=el.value;all(false);
+});
+$('cases').addEventListener('click',e=>{
+  const d=e.target.closest('[data-del]');if(!d)return;
+  S.splice(+d.dataset.del,1);all();
+});
+$('add').addEventListener('click',()=>{
+  S.push({n:"Nouveau cas d'usage",v:3,f:3});all();
+  const el=$('n'+(S.length-1));el.focus();el.select();
+});
+$('reset').addEventListener('click',()=>{S=clone(EX);all();toast("Exemple rétabli")});
+function toast(t){const o=$('toast');o.textContent=t;o.classList.add('on');clearTimeout(o._t);o._t=setTimeout(()=>o.classList.remove('on'),1800)}
+$('copy').addEventListener('click',async()=>{
+  const txt=PH.map((p,pi)=>{
+    const it=S.filter(c=>phaseOf(c)===pi).sort((a,b)=>b.v*b.f-a.v*a.f);
+    return `${p.t} (${p.w})\n`+(it.length?it.map(c=>`- ${c.n} : valeur ${c.v}, faisabilité ${c.f}`).join('\n'):'- Aucun');
+  }).join('\n\n');
+  try{await navigator.clipboard.writeText(txt);toast("Feuille de route copiée")}catch(e){toast("Copie impossible dans ce navigateur")}
+});
+addEventListener('claude:export',e=>e.detail.setRows('#cases',S.map((c,i)=>({'#':String(i+1),'Cas d\'usage':c.n,'Valeur':String(c.v),'Faisabilité':String(c.f),'Phase':PH[phaseOf(c)].t}))));
+
+const ro=new ResizeObserver(()=>S&&draw());ro.observe($('chart'));
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
