@@ -31,4 +31,4 @@ Une seule page HTML, CSS et JavaScript, sans dépendance ni serveur. Elle s'adap
 
 ---
 
-Réalisé par **Chaimaa Tahiri**, étudiante en MSc Management, conseil en transformation digitale et IA (INSEEC Business School) · [LinkedIn](https://www.linkedin.com/in/chaimaa-tahiri)
+Réalisé par **Chaimaa Tahiri**, étudiante en MSc Management, conseil en transformation digitale et IA (INSEEC Business School) · [LinkedIn](https://www.linkedin.com/in/chaimaa-tahiri) · Autre démo : [service client augmenté par l'IA](https://chaimaaatahiri1-123.github.io/demo-sav-ia/)
